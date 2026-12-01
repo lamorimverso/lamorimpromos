@@ -21,6 +21,8 @@ try{
       assert.equal(response?.status(),200,path);
       await page.getByRole('heading',{level:1,name:heading,exact:true}).waitFor({state:'visible'});
       await page.waitForFunction(()=>[...document.querySelectorAll('.lp-brand img')].every(img=>img.complete&&img.naturalWidth>0));
+      assert.match(await page.locator('.lp-brand').innerText(),/Lamorim das Promoções/);
+      assert.equal(await page.title(),(path==='cupons'?'Cupons':path==='gerar-link'?'Gerar link':path==='alertas'?'Alertas':heading)+' | Lamorim das Promoções');
       const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
       assert.ok(dimensions.document<=dimensions.viewport+1,path+' overflows at '+width+': '+JSON.stringify(dimensions));
       assert.equal(await page.locator('main').count(),1);
