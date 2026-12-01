@@ -1,0 +1,47 @@
+name: Marketplace preview
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install application
+        run: npm install --no-audit --no-fund
+      - name: Test
+        run: npm test
+      - name: Build without production credentials
+        run: npm run build
+      - name: Install browser test runner
+        run: npm install --no-save --no-audit --no-fund playwright@1.65.0
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run responsive browser smoke checks
+        run: |
+          mkdir -p .preview
+          ln -s ../out .preview/lamorimpromos
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory .preview > /tmp/lp-preview.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/lamorimpromos/ofertas/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/browser/marketplace-smoke.mjs
+      - name: Retain static preview and screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lamorimpromos-homologacao
+          path: |
+            out/
+            artifacts/visual/
+          retention-days: 7
