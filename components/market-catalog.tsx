@@ -32,7 +32,7 @@ function Item({ item }: { item:RecordItem }) {
       {item.conditions ? <details className="lp-details"><summary>Ver condições</summary><p>{item.conditions}</p></details> : null}
       <p className="lp-meta">Verificado em {date.format(new Date(item.verifiedAt))} · Até {date.format(new Date(item.expiresAt))}</p>
       {item.kind === 'coupon' && !item.automatic && item.code ? <><button className="lp-primary" type="button" onClick={copy}>Copiar cupom</button><a className="lp-secondary-link" href={item.url} target="_blank" rel="sponsored noopener noreferrer">Ver na loja</a></> : <a className="lp-primary" href={item.url} target="_blank" rel="sponsored noopener noreferrer">{item.kind === 'offer' ? 'Ver oferta' : 'Ver na loja'}</a>}
-      <p className="lp-sr" role="status">{feedback}</p>
+      <p className="lp-copy-status" role="status">{feedback}</p>
     </article>
   );
 }
