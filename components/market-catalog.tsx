@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { CATEGORIES, activeRecords, filterRecords } from '@/lib/catalog';
+import { CATEGORIES, filterRecords } from '@/lib/catalog';
+import { useMarketCatalog } from '@/lib/use-market-catalog';
 import { AFFILIATES } from '@/lib/affiliates';
-import data from '@/data/catalog.json';
+
 
 type View = 'offer' | 'coupon';
 type RecordItem = { id:string; kind:View; title:string; store:string; category?:string; brand?:string; model?:string; productId?:string; source:string; state:string; safeToPublish:boolean; url:string; verifiedAt:string; expiresAt:string; priceCents?:number; previousPriceCents?:number; benefit?:string; code?:string; automatic?:boolean; conditions?:string; imageUrl?:string };
@@ -43,14 +44,10 @@ export function MarketCatalog({ view }: { view:View }) {
   const [sort,setSort] = useState('recent');
   const [maxPrice,setMaxPrice] = useState('');
   const [limit,setLimit] = useState(initialLimit);
-  const [now,setNow] = useState(0);
+  const {records,status} = useMarketCatalog();
   useEffect(() => {
-    setNow(Date.now());
     setStore(new URLSearchParams(window.location.search).get('loja') || '');
-    const timer = window.setInterval(() => setNow(Date.now()),30000);
-    return () => window.clearInterval(timer);
   },[]);
-  const records = useMemo(() => now ? activeRecords(data,now) as RecordItem[] : [],[now]);
   const stores = useMemo(() => [...new Set(records.filter(r => r.kind === view).map(r => r.store))].sort(),[records,view]);
   const results = useMemo(() => filterRecords(records,{kind:view,query,store,category,sort,maxPriceCents:maxPrice === '' ? null : Math.round(Number(maxPrice)*100)}) as RecordItem[],[records,view,query,store,category,sort,maxPrice]);
   function reset() { setQuery('');setStore('');setCategory('');setSort('recent');setMaxPrice('');setLimit(initialLimit); }
@@ -78,7 +75,7 @@ export function MarketCatalog({ view }: { view:View }) {
         </details>
       </div>
       <div className="lp-catalog-toolbar">
-        <p role="status">{results.length} {view === 'offer' ? 'ofertas' : 'cupons'} encontrados</p>
+        <p role="status">{status === 'loading' ? 'Carregando catálogo…' : status === 'unavailable' ? 'Catálogo temporariamente indisponível' : `${results.length} ${view === 'offer' ? 'ofertas' : 'cupons'} encontrados`}</p>
         {view === 'offer' ? <label className="lp-sort"><span className="lp-sr">Ordenação</span><select value={sort} onChange={e=>{setSort(e.target.value);setLimit(initialLimit);}}><option value="recent">Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label> : null}
       </div>
       {view === 'offer' && !category ? <div className="lp-categories" aria-label="Categorias">{CATEGORIES.map(([id,name])=><button key={id} type="button" onClick={()=>{setCategory(id);setLimit(initialLimit);}}>{name}</button>)}</div> : null}
@@ -90,8 +87,8 @@ export function MarketCatalog({ view }: { view:View }) {
         <button type="button" onClick={reset}>Limpar tudo</button>
       </div> : null}
       {results.length ? <div className="lp-grid">{results.slice(0,limit).map(item=><Item key={item.id} item={item}/>)}</div> :
-        <section className="lp-empty"><h2>{anyFilters ? 'Nenhum resultado com esses filtros' : view === 'offer' ? 'Nenhuma oferta validada no catálogo' : 'Nenhum cupom validado no catálogo'}</h2>
-          <p>{anyFilters ? 'Altere a busca ou remova os filtros.' : 'A integração com a fonte de dados ainda não está disponível nesta versão de homologação. Não exibimos preços ou cupons fictícios.'}</p>
+        <section className="lp-empty"><h2>{status === 'loading' ? 'Carregando catálogo' : status === 'unavailable' ? 'Não foi possível atualizar o catálogo' : anyFilters ? 'Nenhum resultado com esses filtros' : view === 'offer' ? 'Nenhuma oferta validada no catálogo' : 'Nenhum cupom validado no catálogo'}</h2>
+          <p>{status === 'loading' ? 'Buscando registros verificados.' : status === 'unavailable' ? 'A próxima atualização tentará restabelecer a conexão. Registros vencidos ou sem confirmação não serão exibidos.' : anyFilters ? 'Altere a busca ou remova os filtros.' : status === 'ready' ? 'Nenhum registro ativo foi encontrado nesta atualização.' : 'A fonte real de dados ainda não foi configurada nesta versão de homologação. Não exibimos preços ou cupons fictícios.'}</p>
           {anyFilters ? <button className="lp-secondary" type="button" onClick={reset}>Limpar filtros</button> : <Link className="lp-secondary-link" href="/gerar-link">Acessar gerador de links</Link>}
         </section>}
       {results.length > limit ? <button className="lp-secondary lp-more" type="button" onClick={()=>setLimit(v=>v+initialLimit)}>Carregar mais</button> : null}
