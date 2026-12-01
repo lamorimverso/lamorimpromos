@@ -30,7 +30,7 @@ export function MarketShell({ children, avatar }: { children: ReactNode; avatar:
         <div className="lp-wrap lp-header-inner">
           <Link className="lp-brand" href="/ofertas">
             <img src={avatar} width={44} height={44} alt="" />
-            <span>Lamorim<span className="lp-brand-accent">Promos</span><small>Economize no que você gosta.</small></span>
+            <span>Lamorim das <span className="lp-brand-accent">Promoções</span><small>Economize no que você gosta.</small></span>
           </Link>
           <nav aria-label="Navegação principal" className="lp-nav">
             {links.map(([href,label]) => (
