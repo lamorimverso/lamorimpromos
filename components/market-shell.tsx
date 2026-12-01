@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 
 const links = [
   ['/ofertas','Ofertas'], ['/cupons','Cupons'], ['/lojas','Lojas'],
-  ['/gerar-link','Gerar link'],
+  ['/alertas','Alertas'], ['/gerar-link','Gerar link'],
 ] as const;
 type Theme = 'auto' | 'light' | 'dark';
 
