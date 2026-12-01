@@ -1,0 +1,47 @@
+name: Clean Compact visual QA
+on:
+  push:
+    branches: [redesign/clean-compact]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Build isolated QA preview
+        env:
+          NEXT_PUBLIC_LAMORIMPROMOS_CATALOG_URL: https://catalog-test.example/v1/catalog
+        run: npm run build
+      - name: Install browser
+        run: |
+          npm install --no-save --no-audit --no-fund playwright@1.65.0
+          npx playwright install --with-deps chromium
+      - name: Browser checks
+        run: |
+          mkdir -p .preview
+          ln -s ../out .preview/lamorimpromos
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory .preview > /tmp/lp-clean.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 20); do
+            if curl -fsS http://127.0.0.1:4173/lamorimpromos/ofertas/ > /dev/null; then break; fi
+            sleep 1
+          done
+          node tests/browser/clean-compact.mjs
+      - name: Retain QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: clean-compact-qa-screenshots
+          path: artifacts/visual/
+          retention-days: 7
