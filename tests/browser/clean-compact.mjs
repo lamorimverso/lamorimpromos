@@ -49,6 +49,22 @@ try {
     }
     await page.goto(base+prefix+'/ofertas/');
     await page.getByRole('heading',{name:'Notebook gamer — teste'}).waitFor();
+    assert.equal(await page.locator('.lp-categories').count(),0);
+    assert.equal(await page.locator('.lp-kicker').count(),0);
+    assert.equal(await page.locator('.lp-deal-media').count(),0,'do not reserve empty product images');
+    await page.locator('.lp-filter-panel summary').click();
+    await page.getByLabel('Categoria',{exact:true}).selectOption('tvs-monitores');
+    assert.equal(await page.locator('.lp-catalog-grid .lp-item').count(),1);
+    await page.getByLabel('Categoria',{exact:true}).selectOption('');
+    await page.getByLabel('Ordenação',{exact:true}).selectOption('price-asc');
+    assert.match(await page.locator('.lp-catalog-grid .lp-item').first().innerText(),/Mouse gamer/);
+    await page.getByRole('button',{name:'Limpar filtros',exact:true}).click();
+    await page.locator('.lp-filter-panel summary').click();
+    const detail=page.locator('.lp-deal-details').first();
+    assert.equal(await detail.getAttribute('open'),null);
+    await detail.locator('summary').click();
+    assert.match(await detail.innerText(),/Verificado em/);
+    await detail.locator('summary').click();
     await page.getByRole('button',{name:'Lista compacta',exact:true}).click();
     assert.equal(await page.getByRole('button',{name:'Lista compacta',exact:true}).getAttribute('aria-pressed'),'true');
     assert.equal(await page.locator('.lp-catalog-list').count(),1);
