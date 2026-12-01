@@ -1,9 +1,10 @@
 'use client';
 import { useState, type FormEvent } from 'react';
 import { parseAlertQuery, matchesAlert } from '@/lib/alert-rules';
-import data from '@/data/catalog.json';
+import { useMarketCatalog } from '@/lib/use-market-catalog';
 type Rule = { required:string[]; excluded:string[] };
 export function AlertRulePreview() {
+  const {records,status}=useMarketCatalog();
   const [query,setQuery]=useState('');
   const [maxPrice,setMaxPrice]=useState('');
   const [rules,setRules]=useState<Rule[]>([]);
@@ -18,7 +19,7 @@ export function AlertRulePreview() {
       const parsed=parseAlertQuery(query);
       const now=Date.now();
       setRules(parsed);
-      setCount(data.filter(item=>parsed.some(rule=>matchesAlert(rule,item,{maxPriceCents:price},now))).length);
+      setCount(status==='ready'||(status==='bundled'&&records.length>0) ? records.filter(item=>parsed.some(rule=>matchesAlert(rule,item,{maxPriceCents:price},now))).length : null);
     }catch(e){setError(e instanceof Error?e.message:'Regra inválida.');}
   }
   return <section className="lp-generator lp-alert-preview" aria-label="Validador de regras">
@@ -29,7 +30,7 @@ export function AlertRulePreview() {
       <button className="lp-primary" type="submit">Testar regra</button>
     </form>
     {error?<p role="alert">{error}</p>:null}
-    {count!==null?<div role="status"><strong>Regra válida · {count} correspondências no catálogo atual</strong><ul>{rules.map((rule,i)=><li key={i}>Obrigatórios: {rule.required.join(', ')}{rule.excluded.length?' · Excluir: '+rule.excluded.join(', '):''}</li>)}</ul><p>Não há acompanhamento contínuo nem entrega de notificações nesta versão.</p></div>:null}
+    {rules.length>0?<div role="status"><strong>Regra válida · {count===null?'fonte de ofertas ainda indisponível':`${count} correspondências no catálogo no momento do teste`}</strong><ul>{rules.map((rule,i)=><li key={i}>Obrigatórios: {rule.required.join(', ')}{rule.excluded.length?' · Excluir: '+rule.excluded.join(', '):''}</li>)}</ul><p>Não há acompanhamento contínuo nem entrega de notificações nesta versão.</p></div>:null}
     <details className="lp-details"><summary>Como escrever a regra</summary><p>Use espaços para exigir palavras inteiras, + para incluir, - para excluir, aspas para frases e vírgulas para separar até cinco regras.</p></details>
   </section>;
 }
