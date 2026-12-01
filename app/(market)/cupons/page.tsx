@@ -1,0 +1,3 @@
+import { MarketCatalog } from '@/components/market-catalog';
+export const metadata = { title:'Cupons | LamorimPromos', description:'Cupons de desconto verificados.', robots:{index:false,follow:false} };
+export default function CouponsPage(){return <MarketCatalog view="coupon"/>;}
