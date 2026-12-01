@@ -88,12 +88,12 @@ export function MarketCatalog({ view }: { view:View }) {
         <details className="lp-filter-panel">
           <summary>Filtros{filterCount ? ` (${filterCount})` : ''}</summary>
           <div className="lp-filter-fields">
-            <label>Loja<select value={store} onChange={e=>{setStore(e.target.value);setLimit(initialLimit);}}><option value="">Todas</option>{[...new Set([...stores,...(store ? [store] : [])])].map(s=><option key={s}>{s}</option>)}</select></label>
+            <label>Loja<select aria-label="Loja" value={store} onChange={e=>{setStore(e.target.value);setLimit(initialLimit);}}><option value="">Todas</option>{[...new Set([...stores,...(store ? [store] : [])])].map(s=><option key={s}>{s}</option>)}</select></label>
             {view === 'offer' ? <>
-              <label>Categoria<select value={category} onChange={e=>{setCategory(e.target.value);setLimit(initialLimit);}}><option value="">Todas</option>{CATEGORIES.map(([id,name])=><option value={id} key={id}>{name}</option>)}</select></label>
-              <label>Preço máximo (R$)<input type="number" min="0" step="0.01" value={maxPrice} onChange={e=>{setMaxPrice(e.target.value);setLimit(initialLimit);}} /></label>
+              <label>Categoria<select aria-label="Categoria" value={category} onChange={e=>{setCategory(e.target.value);setLimit(initialLimit);}}><option value="">Todas</option>{CATEGORIES.map(([id,name])=><option value={id} key={id}>{name}</option>)}</select></label>
+              <label>Preço máximo (R$)<input aria-label="Preço máximo (R$)" type="number" min="0" step="0.01" value={maxPrice} onChange={e=>{setMaxPrice(e.target.value);setLimit(initialLimit);}} /></label>
             </> : null}
-        {view === 'offer' ? <label className="lp-sort">Ordenação<select value={sort} onChange={e=>{setSort(e.target.value);setLimit(initialLimit);}}><option value="recent">Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label> : null}
+        {view === 'offer' ? <label className="lp-sort">Ordenação<select aria-label="Ordenação" value={sort} onChange={e=>{setSort(e.target.value);setLimit(initialLimit);}}><option value="recent">Mais recentes</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label> : null}
             <button className="lp-secondary" type="button" onClick={reset}>Limpar filtros</button>
           </div>
         </details>
