@@ -10,8 +10,8 @@ const basePath = isGitHubPagesBuild && !isUserSite ? `/${repositoryName}` : '';
 const avatarPath = `${basePath}/lamorimpromos-avatar.png`;
 
 export const metadata: Metadata = {
-  title: 'Lamorim das Promoções | Gere seu link com desconto',
-  description: 'Seu canal de promoções em games, tech, geek e muito mais. Converta links de lojas parceiras em links de afiliado do Lamorim das Promoções.',
+  title: 'lamorim das promoções | Gere seu link com desconto',
+  description: 'Seu canal de promoções em games, tech, geek e muito mais. Converta links de lojas parceiras em links de afiliado do lamorim das promoções.',
   icons: {
     icon: avatarPath,
     apple: avatarPath,

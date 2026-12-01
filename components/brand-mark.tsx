@@ -6,7 +6,7 @@ const basePath = isGitHubPagesBuild && !isUserSite ? `/${repositoryName}` : '';
 
 export function BrandMark() {
   return (
-    <a href="#topo" className="brand-mark" aria-label="Lamorim das Promoções — início">
+    <a href="#topo" className="brand-mark" aria-label="lamorim das promoções — início">
       <span className="brand-art-frame" aria-hidden="true">
         <img
           src={`${basePath}/lamorimpromos-brand.png`}
@@ -17,7 +17,7 @@ export function BrandMark() {
         />
       </span>
       <span className="brand-copy">
-        <span className="brand-name">Lamorim das Promoções</span>
+        <span className="brand-name">lamorim das promoções</span>
         <span className="site-tagline">Seu canal de promoções em games, tech, geek e muito mais.</span>
       </span>
     </a>

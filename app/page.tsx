@@ -15,7 +15,7 @@ export default function HomePage() {
 
         <footer className="site-footer">
           <p>Links de afiliados. Ao usar, você concorda com nossos Termos de Uso.</p>
-          <p>© 2026 Lamorim das Promoções.</p>
+          <p>© 2026 lamorim das promoções.</p>
         </footer>
       </div>
     </main>

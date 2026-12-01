@@ -36,11 +36,12 @@ try {
       assert.equal(response?.status(),200,path);
       await page.getByRole('heading',{level:1,name:heading,exact:true}).waitFor();
       await page.waitForFunction(()=>[...document.querySelectorAll('.lp-brand img')].every(img=>img.complete&&img.naturalWidth>0));
-      assert.match(await page.locator('.lp-brand').innerText(),/Lamorim das Promoções/);
+      assert.match(await page.locator('.lp-brand').innerText(),/lamorim das promoções/);
       if(path==='ofertas')await page.getByRole('heading',{name:'Notebook gamer — teste'}).waitFor();
       if(path==='cupons')await page.getByRole('heading',{name:'Cupom de teste'}).waitFor();
       assert.equal(await page.locator('main').count(),1);
       assert.equal(await page.locator('nav[aria-label="Navegação principal"] a[aria-current="page"]').count(),1);
+      assert.ok((await page.title()).endsWith(' | lamorim das promoções'));
       const dimensions=await page.evaluate(()=>({viewport:innerWidth,document:document.documentElement.scrollWidth}));
       assert.ok(dimensions.document<=dimensions.viewport+1,path+' overflows at '+width+' '+JSON.stringify(dimensions));
       await page.screenshot({path:'artifacts/visual/'+path+'-'+width+'.png',fullPage:true});

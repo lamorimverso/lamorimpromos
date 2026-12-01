@@ -30,7 +30,7 @@ export function MarketShell({ children, avatar }: { children: ReactNode; avatar:
         <div className="lp-wrap lp-header-inner">
           <Link className="lp-brand" href="/ofertas">
             <img src={avatar} width={44} height={44} alt="" />
-            <span>Lamorim das <span className="lp-brand-accent">Promoções</span><small>Economize no que você gosta.</small></span>
+            <span>lamorim das <span className="lp-brand-accent">promoções</span><small>Economize no que você gosta.</small></span>
           </Link>
           <nav aria-label="Navegação principal" className="lp-nav">
             {links.map(([href,label]) => (
@@ -46,7 +46,7 @@ export function MarketShell({ children, avatar }: { children: ReactNode; avatar:
       </header>
       <main id="market-main" className="lp-wrap lp-main">{children}</main>
       <footer className="lp-footer"><div className="lp-wrap">
-        <p>Lamorim das Promoções · Tecnologia, games e cultura geek.</p>
+        <p>lamorim das promoções · Tecnologia, games e cultura geek.</p>
         <p>Curadoria de ofertas; não somos a loja. Alguns links podem gerar comissão. Preços e disponibilidade podem mudar.</p>
         <Link href="/">Conversor original</Link>
       </div></footer>

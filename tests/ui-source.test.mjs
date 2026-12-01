@@ -14,7 +14,7 @@ test('página mantém marca e ferramentas principais sem cards institucionais ex
   const source = await read('../app/page.tsx');
   const brand = await read('../components/brand-mark.tsx');
   const switcher = await read('../components/tool-switcher.tsx');
-  assert.match(brand, /Lamorim das Promoções/);
+  assert.match(brand, /lamorim das promoções/);
   assert.match(brand, /Seu canal de promoções em games, tech, geek e muito mais\./i);
   assert.match(source, /ToolSwitcher/);
   assert.match(switcher, /LinkGenerator/);
@@ -75,9 +75,9 @@ test('marca usa a arte completa e mantém o basePath do GitHub Pages', async () 
 test('metadados usam o nome completo da marca', async () => {
   const layout = await read('../app/layout.tsx');
   const page = await read('../app/page.tsx');
-  assert.match(layout, /Lamorim das Promoções/);
+  assert.match(layout, /lamorim das promoções/);
   assert.match(layout, /Seu canal de promoções em games, tech, geek e muito mais\./i);
-  assert.match(page, /© 2026 Lamorim das Promoções/);
+  assert.match(page, /© 2026 lamorim das promoções/);
 });
 
 test('navegação principal usa abas acessíveis sem emojis decorativos', async () => {
