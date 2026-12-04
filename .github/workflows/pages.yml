@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  NEXT_PUBLIC_LAMORIMPROMOS_CATALOG_URL: ${{ vars.LP_MARKETPLACE_CATALOG_URL }}
   NEXT_PUBLIC_LAMORIMPROMOS_CONVERT_URL: https://lamorimpromos-n8n-edge.lamorimverso.workers.dev/webhook/lamorimpromos/site/v1/convert
 
 jobs:
@@ -37,6 +38,8 @@ jobs:
           enablement: true
       - name: Build static site
         run: npm run build
+      - name: Verify exported HTML and assets
+        run: node scripts/verify-static-export.mjs
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:

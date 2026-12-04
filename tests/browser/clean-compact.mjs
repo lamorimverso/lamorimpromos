@@ -31,6 +31,15 @@ try {
     });
     const page=await context.newPage();const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
+    const home=await page.goto(base+prefix+'/',{waitUntil:'load'});
+    assert.equal(home?.status(),200);
+    const portalNav=page.getByRole('navigation',{name:'Explorar promoções'});
+    for(const [label,path] of [['Ofertas','ofertas'],['Cupons','cupons'],['Lojas','lojas']]){
+      assert.equal(await portalNav.getByRole('link',{name:label,exact:true}).getAttribute('href'),prefix+'/'+path+'/');
+    }
+    assert.equal(await page.locator('[role="tablist"]').count(),1,'original converter tool remains');
+    await portalNav.getByRole('link',{name:'Ofertas',exact:true}).click();
+    await page.getByRole('heading',{level:1,name:'Ofertas',exact:true}).waitFor();
     for(const [path,heading] of pages){
       const response=await page.goto(base+prefix+'/'+path+'/',{waitUntil:'load'});
       assert.equal(response?.status(),200,path);
@@ -39,6 +48,13 @@ try {
       assert.match(await page.locator('.lp-brand').innerText(),/lamorim das promoções/);
       if(path==='ofertas')await page.getByRole('heading',{name:'Notebook gamer — teste'}).waitFor();
       if(path==='cupons')await page.getByRole('heading',{name:'Cupom de teste'}).waitFor();
+      const styled=await page.evaluate(()=>({
+        shell:getComputedStyle(document.querySelector('.lp-market')).display,
+        header:getComputedStyle(document.querySelector('.lp-header-inner')).display,
+        skip:getComputedStyle(document.querySelector('.lp-skip')).position,
+        nav:getComputedStyle(document.querySelector('.lp-nav')).display
+      }));
+      assert.deepEqual(styled,{shell:'flex',header:'flex',skip:'absolute',nav:'flex'},'marketplace stylesheet must be applied: '+path);
       assert.equal(await page.locator('main').count(),1);
       assert.equal(await page.locator('nav[aria-label="Navegação principal"] a[aria-current="page"]').count(),1);
       assert.ok((await page.title()).endsWith(' | lamorim das promoções'));

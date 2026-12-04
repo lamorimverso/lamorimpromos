@@ -1,7 +1,7 @@
 name: Clean Compact visual QA
 on:
   push:
-    branches: [redesign/clean-compact]
+    branches: [redesign/clean-compact, integration/portal-foundation, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,8 @@ jobs:
         env:
           NEXT_PUBLIC_LAMORIMPROMOS_CATALOG_URL: https://catalog-test.example/v1/catalog
         run: npm run build
+      - name: Verify exported HTML and assets
+        run: node scripts/verify-static-export.mjs
       - name: Install browser
         run: |
           npm install --no-save --no-audit --no-fund playwright@1.65.0

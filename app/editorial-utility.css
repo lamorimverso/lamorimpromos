@@ -597,3 +597,25 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+/* Link the original tool to the marketplace without replacing the converter. */
+.site-portal-nav {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 14px;
+  padding: 0 8px;
+}
+.site-portal-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #c9d1d9;
+  font-size: 14px;
+  font-weight: 650;
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+}
+.site-portal-nav a:hover { color: #24bc88; border-color: #24bc88; }
+.site-portal-nav a:focus-visible { outline: 2px solid #24bc88; outline-offset: 3px; }

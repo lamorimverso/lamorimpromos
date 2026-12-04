@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { BrandMark } from '@/components/brand-mark';
 import { ToolSwitcher } from '@/components/tool-switcher';
 
@@ -11,6 +12,11 @@ export default function HomePage() {
       </header>
 
       <div className="site-content">
+        <nav className="site-portal-nav" aria-label="Explorar promoções">
+          <Link href="/ofertas">Ofertas</Link>
+          <Link href="/cupons">Cupons</Link>
+          <Link href="/lojas">Lojas</Link>
+        </nav>
         <ToolSwitcher />
 
         <footer className="site-footer">
