@@ -5,7 +5,7 @@ import { activeRecords } from '@/lib/catalog';
 import { readCatalogFeed, MAX_FEED_AGE_MS } from '@/lib/catalog-feed';
 import bundled from '@/data/catalog.json';
 
-export type MarketRecord = { id:string; kind:'offer'|'coupon'; title:string; store:string; category?:string; brand?:string; model?:string; productId?:string; productType?:string; source:string; state:string; safeToPublish:boolean; url:string; verifiedAt:string; expiresAt:string; priceCents?:number; previousPriceCents?:number; discountCents?:number; discountPercent?:number; minPurchaseCents?:number; benefit?:string; code?:string; automatic?:boolean; conditions?:string; imageUrl?:string };
+export type MarketRecord = { id:string; kind:'offer'|'coupon'; title:string; store:string; category?:string; brand?:string; model?:string; productId?:string; productType?:string; gtin?:string; condition?:'new'; comparisonEligible?:boolean; source:string; state:string; safeToPublish:boolean; url:string; verifiedAt:string; expiresAt:string; priceCents?:number; previousPriceCents?:number; discountCents?:number; discountPercent?:number; minPurchaseCents?:number; benefit?:string; code?:string; automatic?:boolean; conditions?:string; imageUrl?:string };
 type Snapshot = { records: MarketRecord[]; generatedAt:number };
 type Status = 'bundled'|'loading'|'ready'|'unavailable';
 const configured=process.env.NEXT_PUBLIC_LAMORIMPROMOS_CATALOG_URL?.trim()||'';

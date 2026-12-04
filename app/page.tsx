@@ -16,6 +16,7 @@ export default function HomePage() {
           <Link href="/ofertas">Ofertas</Link>
           <Link href="/cupons">Cupons</Link>
           <Link href="/lojas">Lojas</Link>
+          <Link href="/comparar">Comparar</Link>
         </nav>
         <ToolSwitcher />
 

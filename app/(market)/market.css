@@ -164,3 +164,22 @@
  .lp-catalog-toolbar p{min-width:0;overflow-wrap:anywhere}
  .lp-catalog-intro{margin-bottom:16px}
 }
+
+/* Price comparison uses the same neutral surfaces and green actions. */
+.lp-compare-groups{display:grid;gap:16px}
+.lp-comparison-group{gap:0;padding:18px}
+.lp-comparison-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:14px}
+.lp-comparison-heading h2{font-size:17px}
+.lp-comparison-heading p{font-size:12px;color:var(--lp-muted)}
+.lp-compare-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,150px) minmax(100px,132px);gap:12px;align-items:center;padding-block:14px;border-top:1px solid var(--lp-line)}
+.lp-compare-row .lp-primary{margin:0}
+.lp-compare-row .lp-price{font-size:21px}
+.lp-compare-row strong{font-weight:650}
+.lp-compare-row .lp-meta{font-size:11px}
+.lp-compare-row .lp-details{font-size:12px}
+.lp-compare-row .lp-details summary{min-height:36px;padding-block:6px}
+@media(max-width:600px){
+  .lp-compare-row{grid-template-columns:minmax(0,1fr) auto;gap:10px}
+  .lp-compare-row .lp-primary{grid-column:1/-1}
+  .lp-comparison-group{padding:14px}
+}

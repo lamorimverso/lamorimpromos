@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 import { activeRecords, CATEGORIES, normalizeText } from '../../lib/catalog.js';
 import { parseAlertQuery, matchesAlert } from '../../lib/alert-rules.js';
+import { comparisonFields, normalizeGtin } from '../../lib/price-comparison.js';
 
 export class MarketplaceError extends Error {
   constructor(message,status=400){super(message);this.name='MarketplaceError';this.status=status;}
@@ -42,6 +43,7 @@ function sanitize(record,now){
   if(record.automatic!==undefined){if(typeof record.automatic!=='boolean')fail('Invalid coupon mode');result.automatic=record.automatic;}
   if(record.imageUrl){if(!url(record.imageUrl))fail('Invalid image URL');result.imageUrl=record.imageUrl;}
   if(result.previousPriceCents!==undefined&&result.priceCents!==undefined&&result.previousPriceCents<=result.priceCents)delete result.previousPriceCents;
+  Object.assign(result,comparisonFields(record));
   if(!activeRecords([result],now).length)fail('Record is not currently eligible for publication');
   return result;
 }
@@ -68,6 +70,12 @@ export function openMarketplace(path){
       id TEXT PRIMARY KEY, verified INTEGER NOT NULL, expires INTEGER NOT NULL, payload TEXT
     );
     CREATE INDEX IF NOT EXISTS records_expiry ON records(expires);
+    CREATE TABLE IF NOT EXISTS price_observations (
+      record_id TEXT NOT NULL, verified INTEGER NOT NULL, gtin TEXT NOT NULL,
+      store TEXT NOT NULL, price_cents INTEGER NOT NULL CHECK(price_cents>0),
+      PRIMARY KEY(record_id,verified)
+    );
+    CREATE INDEX IF NOT EXISTS price_observations_gtin ON price_observations(gtin,verified DESC);
     CREATE TABLE IF NOT EXISTS events (
       id TEXT PRIMARY KEY, digest TEXT NOT NULL, created INTEGER NOT NULL
     );
@@ -103,6 +111,9 @@ export function openMarketplace(path){
       const previous=db.prepare('SELECT verified FROM records WHERE id=?').get(clean.id);
       if(previous&&previous.verified>=verified)return {status:'stale'};
       db.prepare('INSERT INTO records(id,verified,expires,payload) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET verified=excluded.verified,expires=excluded.expires,payload=excluded.payload').run(clean.id,verified,expires,JSON.stringify(clean));
+      if(clean.comparisonEligible===true){
+        db.prepare('INSERT INTO price_observations(record_id,verified,gtin,store,price_cents) VALUES(?,?,?,?,?)').run(clean.id,verified,clean.gtin,clean.store,clean.priceCents);
+      }
       const pending=db.prepare("SELECT id,rule,filters FROM alerts WHERE state='active'").all();
       const put=db.prepare('INSERT OR IGNORE INTO inbox(alert_id,fingerprint,record,created) VALUES(?,?,?,?)');
       const mark=fingerprint(clean);
@@ -125,6 +136,11 @@ export function openMarketplace(path){
   function catalog(now=Date.now(),limit=2000){
     if(!Number.isSafeInteger(limit)||limit<1||limit>2000)fail('Invalid catalog limit');
     return activeRecords(db.prepare('SELECT payload FROM records WHERE payload IS NOT NULL AND expires>? ORDER BY verified DESC,id LIMIT ?').all(now,limit).map(x=>JSON.parse(x.payload)),now);
+  }
+  function priceHistory(gtin,limit=200){
+    const canonical=normalizeGtin(gtin);
+    if(!canonical||!Number.isSafeInteger(limit)||limit<1||limit>500)fail('Invalid price history query');
+    return db.prepare('SELECT gtin,store,price_cents AS priceCents,verified FROM price_observations WHERE gtin=? ORDER BY verified DESC,store COLLATE NOCASE,record_id LIMIT ?').all(canonical,limit).map(({verified,...point})=>({...point,verifiedAt:new Date(verified).toISOString()}));
   }
   function createAlerts(ownerId,query,filters={},now=Date.now()){
     owner(ownerId);
@@ -153,5 +169,5 @@ export function openMarketplace(path){
   function inbox(ownerId){
     owner(ownerId);return db.prepare('SELECT i.alert_id AS alertId,i.record,i.created FROM inbox i JOIN alerts a ON a.id=i.alert_id WHERE a.owner=? ORDER BY i.created DESC,i.alert_id LIMIT 200').all(ownerId).map(x=>({...x,record:JSON.parse(x.record)}));
   }
-  return {ingest,withdraw,catalog,createAlerts,listAlerts,setAlertState,deleteAlert,inbox,close:()=>db.close()};
+  return {ingest,withdraw,catalog,priceHistory,createAlerts,listAlerts,setAlertState,deleteAlert,inbox,close:()=>db.close()};
 }

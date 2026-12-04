@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const routes=['ofertas','cupons','lojas','alertas','gerar-link'];
+const routes=['ofertas','cupons','lojas','alertas','gerar-link','comparar'];
 function fixture(run){
   const dir=mkdtempSync(join(tmpdir(),'lp-export-'));
   try{
@@ -26,7 +26,7 @@ test('original home links to the marketplace without removing the original tool'
 test('export accepts a complete static build and rejects missing marketplace stylesheet',async()=>{
   const {verifyExport}=await import('../scripts/verify-static-export.mjs');
   fixture(dir=>{
-    assert.equal(verifyExport(dir,'/lamorimpromos').length,6);
+    assert.equal(verifyExport(dir,'/lamorimpromos').length,7);
     rmSync(join(dir,'_next/static/market.css'));
     assert.throws(()=>verifyExport(dir,'/lamorimpromos'),/market\.css/);
   });

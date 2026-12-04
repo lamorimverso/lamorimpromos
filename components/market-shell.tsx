@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const links = [
-  ['/ofertas','Ofertas'], ['/cupons','Cupons'], ['/lojas','Lojas'],
+  ['/ofertas','Ofertas'], ['/cupons','Cupons'], ['/lojas','Lojas'], ['/comparar','Comparar'],
   ['/alertas','Alertas'], ['/gerar-link','Gerar link'],
 ] as const;
 type Theme = 'auto' | 'light' | 'dark';

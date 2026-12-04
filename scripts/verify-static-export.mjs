@@ -2,7 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const ROUTES=['','ofertas','cupons','lojas','alertas','gerar-link'];
+const ROUTES=['','ofertas','cupons','lojas','alertas','gerar-link','comparar'];
 const ORIGIN='https://static-export.invalid';
 const attributes=tag=>Object.fromEntries([...tag.matchAll(/([a-zA-Z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)].map(m=>[m[1].toLowerCase(),m[2]??m[3]]));
 function assetPath(root,ref,pageUrl,prefix){

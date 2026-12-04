@@ -1,7 +1,7 @@
 name: Clean Compact visual QA
 on:
   push:
-    branches: [redesign/clean-compact, integration/portal-foundation, main]
+    branches: [redesign/clean-compact, integration/portal-foundation, integration/price-insights, main]
   workflow_dispatch:
 permissions:
   contents: read
